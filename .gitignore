@@ -55,5 +55,6 @@ generated/
 # -- Service rules:
 
 # All services
-/*/data/
+/*/data/*
+!/*/data/.gitkeep
 /*/**/.env*
