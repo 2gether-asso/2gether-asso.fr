@@ -19,8 +19,8 @@ importers:
         specifier: ^7.1.7
         version: 7.1.7(@types/node@26.6.12)(astro@7.5.3(@types/node@26.6.12)(jiti@2.7.0)(sass@2.3.0)(yaml@2.9.1))(jiti@2.7.0)(sass@2.3.0)(vue@3.5.48(typescript@6.0.3))(yaml@2.9.1)
       '@fontsource/inter':
-        specifier: ^4.5.15
-        version: 4.5.15
+        specifier: ^5.3.2
+        version: 5.3.2
       '@iconify-json/clarity':
         specifier: ^1.2.4
         version: 1.2.4
@@ -43,8 +43,8 @@ importers:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@26.6.12)(jiti@2.7.0)(sass@2.3.0)(yaml@2.9.1)
       micromodal:
-        specifier: ^0.4.10
-        version: 0.4.10
+        specifier: ^0.7.0
+        version: 0.7.0
       sass:
         specifier: ^2.3.0
         version: 2.3.0
@@ -65,8 +65,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       '@types/micromodal':
-        specifier: ^0.3.5
-        version: 0.3.5
+        specifier: ^0.7.0
+        version: 0.7.0
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -537,8 +537,8 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@fontsource/inter@4.5.15':
-    resolution: {integrity: sha512-FzleM9AxZQK2nqsTDtBiY0PMEVWvnKnuu2i09+p6DHvrHsuucoV2j0tmw+kAT3L4hvsLdAIDv6MdGehsPIdT+Q==}
+  '@fontsource/inter@5.3.2':
+    resolution: {integrity: sha512-I+pXQo1WKffhFiryhbijhnUhoTYAy5WXaAXrRWe7VzMFEKUyQEnSrbNB3IogsYpw1rD0RUNm5SzrV5CCuBMQ7w==}
 
   '@iconify-json/clarity@1.2.4':
     resolution: {integrity: sha512-9hQ405dgvK2b2BWQdAIb/+ayH02k5VE4lKw2456wpjtq+57shHXE4Kk8bFa7RwchQHFuTtJBItVhlU4kjejxDw==}
@@ -1210,8 +1210,8 @@ packages:
   '@types/mdast@4.0.4':
     resolution: {integrity: sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==}
 
-  '@types/micromodal@0.3.5':
-    resolution: {integrity: sha512-xDref7Vyx0nhfJWpeEkVrSb5l1GuHIyxfePxuHSTP3eW587Qe3hzKcBy0V+1Wjuyh21UhJH46eP43czH2ZRpGw==}
+  '@types/micromodal@0.7.0':
+    resolution: {integrity: sha512-5Tpi2pWlx0OPmMKwvnjvqLmoyLxI0HJ4AZh/nmCgD0xUqRrnhBEQdE2tC80pp+1RXbstcrJAtRuT3n5sL7V1Qg==}
 
   '@types/nlcst@2.0.3':
     resolution: {integrity: sha512-vSYNSDe6Ix3q+6Z7ri9lyWqgGhJTmzRjZRqyq15N0Z/1/UnVsno9G/N40NBijoYx2seFDIl0+B2mgAb9mezUCA==}
@@ -1929,8 +1929,8 @@ packages:
   micromark-util-types@2.0.3:
     resolution: {integrity: sha512-oxB2Ik03hI0gv+VNn9tnh1t1YEe9MDPptViAEgfdf3YQHsn0pzGTgCdlSCJXcwhqm8phaEuM7zeEu3QQzVBrPg==}
 
-  micromodal@0.4.10:
-    resolution: {integrity: sha512-BUrEnzMPFBwK8nOE4xUDYHLrlGlLULQVjpja99tpJQPSUEWgw3kTLp1n1qv0HmKU29AiHE7Y7sMLiRziDK4ghQ==}
+  micromodal@0.7.0:
+    resolution: {integrity: sha512-DOU0eE7tByNFTrU9KgPIywt2imA2+ttMMoE89BU/w/r92tNemGFwCg5QTZLLv04N53ZGTizg10zeT7dUv8V/ug==}
     engines: {node: '>=10'}
 
   modern-tar@0.8.7:
@@ -3208,7 +3208,7 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@fontsource/inter@4.5.15': {}
+  '@fontsource/inter@5.3.2': {}
 
   '@iconify-json/clarity@1.2.4':
     dependencies:
@@ -3704,7 +3704,7 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
 
-  '@types/micromodal@0.3.5': {}
+  '@types/micromodal@0.7.0': {}
 
   '@types/nlcst@2.0.3':
     dependencies:
@@ -4471,7 +4471,7 @@ snapshots:
 
   micromark-util-types@2.0.3: {}
 
-  micromodal@0.4.10: {}
+  micromodal@0.7.0: {}
 
   modern-tar@0.8.7: {}
 
