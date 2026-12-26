@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "lint": "biome lint",
+    "lint": "biome check",
     "check": "astro check --tsconfig tsconfig.prod.json",
     "validate:timeline": "node scripts/validate-timeline.mjs",
     "build-only": "astro build",

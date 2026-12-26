@@ -1,9 +1,12 @@
-import { GITHUB_REPOSITORY_URL, GITHUB_SHA, VERSION_TAG } from 'astro:env/client'
+import {
+	GITHUB_REPOSITORY_URL,
+	GITHUB_SHA,
+	VERSION_TAG,
+} from 'astro:env/client'
 
 import type { Props as BaseProps } from '~/layouts/Base.astro'
 
-export interface Site
-{
+export interface Site {
 	lang?: BaseProps['lang']
 	title?: BaseProps['title']
 	description?: BaseProps['description']
@@ -37,7 +40,5 @@ export const site: Site = {
 	socialDescription: true,
 }
 
-export const githubRepositoryUrl: string = (
-	GITHUB_REPOSITORY_URL
-	|| 'https://github.com/2gether-asso/2gether-asso.fr'
-)
+export const githubRepositoryUrl: string =
+	GITHUB_REPOSITORY_URL || 'https://github.com/2gether-asso/2gether-asso.fr'

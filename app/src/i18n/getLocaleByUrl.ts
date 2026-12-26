@@ -3,28 +3,28 @@ import { getLocaleByPath } from 'astro:i18n'
 import { i18n as i18nConfig } from '~/config'
 
 export function getLocaleByUrl(url: URL | string, fallback?: true): string
-export function getLocaleByUrl(url: URL | string, fallback: false): string | undefined
-export function getLocaleByUrl(url: URL | string, fallback: boolean = true): string | undefined
-{
-	const urlParts = typeof url === 'string' ? url.split('/') : url.pathname.split('/')
+export function getLocaleByUrl(
+	url: URL | string,
+	fallback: false,
+): string | undefined
+export function getLocaleByUrl(
+	url: URL | string,
+	fallback: boolean = true,
+): string | undefined {
+	const urlParts =
+		typeof url === 'string' ? url.split('/') : url.pathname.split('/')
 
-	for (const part of urlParts)
-	{
-		if (!part)
-		{
+	for (const part of urlParts) {
+		if (!part) {
 			continue
 		}
 
-		try
-		{
+		try {
 			const locale = getLocaleByPath(part)
-			if (locale)
-			{
+			if (locale) {
 				return locale
 			}
-		}
-		catch
-		{}
+		} catch {}
 	}
 
 	return fallback ? i18nConfig.defaultLocale : undefined

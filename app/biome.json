@@ -3,7 +3,19 @@
 	"files": {
 		"includes": ["src/**/*.ts", "test/**/*.ts", "*.ts", "*.mjs"]
 	},
-	"formatter": { "enabled": false },
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"indentWidth": 4
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single",
+			"semicolons": "asNeeded",
+			"trailingCommas": "all",
+			"arrowParentheses": "asNeeded"
+		}
+	},
 	"assist": { "enabled": false },
 	"linter": {
 		"enabled": true,

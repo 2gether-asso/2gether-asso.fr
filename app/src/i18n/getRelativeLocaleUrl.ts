@@ -6,7 +6,9 @@ import type { Tail } from './types.d.ts'
 export function getRelativeLocaleUrl(
 	locale: string | undefined,
 	...args: Tail<Parameters<typeof astroGetRelativeLocaleUrl>>
-): string
-{
-	return astroGetRelativeLocaleUrl(locale || i18nConfig.defaultLocale, ...args)
+): string {
+	return astroGetRelativeLocaleUrl(
+		locale || i18nConfig.defaultLocale,
+		...args,
+	)
 }
