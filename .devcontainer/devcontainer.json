@@ -1,9 +1,17 @@
 {
   "name": "2gether-website",
-  "dockerComposeFile": ["docker-compose.yml"],
-  "service": "devcontainer",
+  "image": "ghcr.io/matiboux/devbox-node-docker:26-pnpm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": false
+    }
+  },
+  "workspaceMount": "type=bind,source=${localWorkspaceFolder},target=/workdir,consistency=cached",
+  "runArgs": ["--workdir=/workdir"],
   "workspaceFolder": "/workdir",
-  "shutdownAction": "stopCompose",
+  "overrideCommand": true,
+  "postCreateCommand": "git config --global --add safe.directory /workdir",
+  "shutdownAction": "stopContainer",
   "forwardPorts": [4321],
   "portsAttributes": {
     "4321": { "label": "app" }
@@ -11,9 +19,7 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "astro-build.astro-vscode",
-        "bradlc.vscode-tailwindcss",
-        "mhutchie.git-graph"
+        "astro-build.astro-vscode"
       ]
     }
   }
