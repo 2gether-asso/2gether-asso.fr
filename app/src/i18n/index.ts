@@ -19,7 +19,4 @@ export {
 	getStaticLocalePaths,
 }
 
-export type {
-	Locales,
-	I18nKeys
-}
+export type { Locales, I18nKeys }

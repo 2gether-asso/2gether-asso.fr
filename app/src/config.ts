@@ -3,8 +3,7 @@ import type { AstroConfig } from 'astro'
 import fr from './i18n/locales/fr'
 // import en from './i18n/locales/en'
 
-export interface LocaleKeys
-{
+export interface LocaleKeys {
 	[key: string]: LocaleKeys | string
 }
 
@@ -27,7 +26,10 @@ export const i18nDefaultLocale = i18nLocales[0].path
 
 export const i18nFallback = Object.fromEntries(
 	i18nLocales.slice(1).map(({ path }) => [path, i18nDefaultLocale]),
-) as Record<Exclude<typeof i18nLocales[number]['path'], typeof i18nDefaultLocale>, typeof i18nDefaultLocale>
+) as Record<
+	Exclude<(typeof i18nLocales)[number]['path'], typeof i18nDefaultLocale>,
+	typeof i18nDefaultLocale
+>
 
 export const i18n = {
 	locales: i18nLocales,
