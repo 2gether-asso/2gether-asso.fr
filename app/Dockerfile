@@ -16,9 +16,9 @@ ARG UID=1001
 # --
 # Upstream images
 
-FROM alpine:3.22 AS alpine_upstream
-FROM node:24-slim AS node_upstream
-FROM nginx:1.29-alpine AS nginx_upstream
+FROM alpine:3.25 AS alpine_upstream
+FROM node:26-slim AS node_upstream
+FROM nginx:1.31-alpine AS nginx_upstream
 
 
 # --
@@ -49,7 +49,7 @@ FROM node_base AS node_build_base
 
 # Install pnpm
 RUN --mount=type=cache,id=npm,target=/root/.npm \
-	npm install -g pnpm@11
+	npm install -g pnpm@12
 
 
 # ----------------
@@ -162,21 +162,21 @@ ENV NODE_ENV=production
 COPY --from=source_dev --link /app/ ./
 
 # Set app environment variables
-# : Deployment configuration
+# : Deployment
 ARG GITHUB_REPOSITORY_URL=''
 ENV GITHUB_REPOSITORY_URL=${GITHUB_REPOSITORY_URL}
 ARG GITHUB_SHA=''
 ENV GITHUB_SHA=${GITHUB_SHA}
 ARG VERSION_TAG=''
 ENV VERSION_TAG=${VERSION_TAG}
-# : Astro configuration
+# : Astro
 ARG ASTRO_SITE_URL=''
 ENV ASTRO_SITE_URL=${ASTRO_SITE_URL}
 ARG ASTRO_BASE_PATH=''
 ENV ASTRO_BASE_PATH=${ASTRO_BASE_PATH}
 ARG ASTRO_ASSETS_PREFIX=''
 ENV ASTRO_ASSETS_PREFIX=${ASTRO_ASSETS_PREFIX}
-# : Application configuration
+# : Application (app env vars)
 # Add env vars for your application here.
 
 # Build application in dist/ directory
@@ -265,6 +265,7 @@ FROM test_base AS test_e2e
 ARG UID
 
 # Copy dev dependencies
+RUN chown "${UID}:0" .
 COPY --from=source_dev --link --chown="${UID}:0" /app/.astro/ ./.astro/
 COPY --from=source_dev --link --chown="${UID}:0" /app/node_modules/ ./node_modules/
 
@@ -274,14 +275,14 @@ COPY --from=deps_dev --link --chown="${UID}:0" /app/package.json /app/pnpm-lock.
 RUN pnpm exec playwright install --with-deps
 
 # Copy dev source code
-RUN chown "${UID}:0" .
 COPY --from=source_dev --link --chown="${UID}:0" /app/ ./
-
-# Build application
-RUN pnpm run build-only
 
 # Run as non-root user
 USER ${UID}:0
+
+# Build application
+# It produces build artifacts owned by the non-root user
+RUN pnpm run build-only
 
 CMD [ "sh", "-c", "pnpm run test:playwright --output /tmp/playwright/test-results" ]
 
@@ -341,6 +342,9 @@ ARG UID
 
 # Set runtime environment
 ENV APP_ENV=prod
+
+# Update Alpine packages for security
+RUN apk upgrade --no-cache
 
 # Copy nginx configuration
 COPY --link ./nginx/default.conf.template /etc/nginx/templates/

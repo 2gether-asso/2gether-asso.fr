@@ -17,7 +17,7 @@ x-common:
     ASTRO_SITE_URL: ${ASTRO_SITE_URL:-}
     ASTRO_BASE_PATH: ${ASTRO_BASE_PATH:-}
     ASTRO_ASSETS_PREFIX: ${ASTRO_ASSETS_PREFIX:-}
-    # Application
+    # Application (app env vars)
     # (Add env vars for your application here.)
 
 services:

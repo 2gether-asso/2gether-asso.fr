@@ -5,6 +5,16 @@ name: Check CI
 # - ASTRO_SITE_URL
 # - ASTRO_BASE_PATH
 # - ASTRO_ASSETS_PREFIX
+# - CI_DISABLE_CHECKS (disable all checks)
+# - CI_DISABLE_TESTS (disable all tests)
+# - CI_DISABLE_TESTS_UNIT
+# - CI_DISABLE_TESTS_E2E
+# - CI_DISABLE_LINT (disable all lint checks)
+# - CI_DISABLE_LINT_NODE
+# - CI_DISABLE_LINT_DOCKER
+# - CI_DISABLE_SECURITY (disable all security checks)
+# - CI_DISABLE_SECURITY_AUDIT
+# - CI_DISABLE_SECURITY_SECRETS
 
 # GitHub secrets: N/A
 
@@ -24,8 +34,9 @@ on:
       - '.github/workflows/check.yml'
       - 'docker-compose.yml'
       - 'docker-compose.cicd.yml'
-      - 'docker-compose.test-unit.yml'
-      - 'docker-compose.test-e2e.yml'
+      - '.github/actions/**'
+      - 'scripts/**'
+      - '.gitleaks-baseline.json'
       - '.env'
       # Application files
       - 'app/**'
@@ -60,7 +71,7 @@ jobs:
       # Initialization steps
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Execution steps
 
@@ -127,7 +138,7 @@ jobs:
   test-unit:
     name: Test Unit
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     # Only run if:
     # - Checks are not disabled
@@ -143,111 +154,21 @@ jobs:
       # Initialization steps
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+
+      # Dependency steps
+
+      - name: Setup Node
+        uses: ./.github/actions/setup-node
 
       # Execution steps
 
-      - name: Pull images for unit tests
-        run: |
-          # docker compose pull --ignore-buildable
-          echo '::group::Pull details'
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-unit.yml \
-            --env-file .env \
-            pull --ignore-buildable
-          echo '::endgroup::'
-
-      - name: Build images for unit tests
+      - name: Run unit tests
         env:
-          # Deployment
-          GITHUB_REPOSITORY_URL: https://github.com/${{ github.repository }}
-          GITHUB_SHA: ${{ github.sha }}
-          VERSION_TAG: ${{ vars.VERSION_TAG }}
-          # Astro
-          ASTRO_SITE_URL: ${{ vars.ASTRO_SITE_URL }}
-          ASTRO_BASE_PATH: ${{ vars.ASTRO_BASE_PATH }}
-          ASTRO_ASSETS_PREFIX: ${{ vars.ASTRO_ASSETS_PREFIX }}
-          # Application (app env vars)
-          # (Add env vars for your application here.)
-        run: |
-          # docker compose build
-          echo '::group::Build details'
-          export DOCKER_UID="$(id -u)"
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-unit.yml \
-            --env-file .env \
-            build
-          echo '::endgroup::'
-
-      - name: Start unit tests
-        run: |
-          # docker compose up
-          echo '::group::Run details'
-          export DOCKER_UID="$(id -u)"
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-unit.yml \
-            --env-file .env \
-            up -d
-          echo '::endgroup::'
-
-      - name: List unit tests services
-        run: |
-          # Set DOCKER_SERVICES environment variable
-          DOCKER_SERVICES="$(
-            docker compose \
-              -f ./docker-compose.yml -f ./docker-compose.test-unit.yml \
-              --env-file .env \
-              config --services
-          )"
-          echo "Set DOCKER_SERVICES to '${DOCKER_SERVICES}'"
-          echo 'DOCKER_SERVICES<<GITHUB_ENV_EOF' >> $GITHUB_ENV
-          echo "${DOCKER_SERVICES}" >> $GITHUB_ENV
-          echo 'GITHUB_ENV_EOF' >> $GITHUB_ENV
-
-      - name: Wait for services to finish
-        env:
-          DOCKER_SERVICES: ${{ env.DOCKER_SERVICES }}
-        run: |
-          # docker compose wait
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-unit.yml \
-            --env-file .env \
-            wait $DOCKER_SERVICES \
-            || exit 0
-
-      - name: Print services logs
-        env:
-          DOCKER_SERVICES: ${{ env.DOCKER_SERVICES }}
-        run: |
-          # docker compose logs
-          for SERVICE in $DOCKER_SERVICES; do
-            echo "::group::Docker logs for service '${SERVICE}'"
-            docker compose \
-              -f ./docker-compose.yml -f ./docker-compose.test-unit.yml \
-              --env-file .env \
-              logs --no-log-prefix $SERVICE
-            echo '::endgroup::'
-          done
-
-          # Check services exit codes
-          echo '::group::Check services exit codes'
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-unit.yml \
-            --env-file .env \
-            ps -a
-          NON_ZERO_EXIT_CODES=$(
-            docker compose \
-              -f ./docker-compose.yml -f ./docker-compose.test-unit.yml \
-              --env-file .env \
-              ps -a --format '{{.ExitCode}}' \
-            | grep -v '^0$' \
-            || true
-          )
-          if [ -n "${NON_ZERO_EXIT_CODES}" ]; then
-            # Non-zero exit code found
-            exit 1
-          fi
-          echo '::endgroup::'
+          CI: 'true'
+          APP_ENV: test
+        run: pnpm run test:vitest
+        working-directory: app
 
   # Test E2E job
   test-e2e:
@@ -269,22 +190,40 @@ jobs:
       # Initialization steps
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+
+      # Dependency steps
+
+      - name: Setup Node
+        uses: ./.github/actions/setup-node
+
+      - name: Get Playwright version
+        id: playwright
+        working-directory: app
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+        working-directory: app
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+        working-directory: app
 
       # Execution steps
 
-      - name: Pull images for e2e tests
-        run: |
-          # docker compose pull --ignore-buildable
-          echo '::group::Pull details'
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-e2e.yml \
-            --env-file .env \
-            pull --ignore-buildable
-          echo '::endgroup::'
-
-      - name: Build images for e2e tests
+      - name: Build application
         env:
+          APP_ENV: test
           # Deployment
           GITHUB_REPOSITORY_URL: https://github.com/${{ github.repository }}
           GITHUB_SHA: ${{ github.sha }}
@@ -295,85 +234,24 @@ jobs:
           ASTRO_ASSETS_PREFIX: ${{ vars.ASTRO_ASSETS_PREFIX }}
           # Application (app env vars)
           # (Add env vars for your application here.)
-        run: |
-          # docker compose build
-          echo '::group::Build details'
-          export DOCKER_UID="$(id -u)"
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-e2e.yml \
-            --env-file .env \
-            build
-          echo '::endgroup::'
+        run: pnpm run build-only
+        working-directory: app
 
-      - name: Start e2e tests
-        run: |
-          # docker compose up
-          echo '::group::Run details'
-          export DOCKER_UID="$(id -u)"
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-e2e.yml \
-            --env-file .env \
-            up -d
-          echo '::endgroup::'
-
-      - name: List e2e tests services
-        run: |
-          # Set DOCKER_SERVICES environment variable
-          DOCKER_SERVICES="$(
-            docker compose \
-              -f ./docker-compose.yml -f ./docker-compose.test-e2e.yml \
-              --env-file .env \
-              config --services
-          )"
-          echo "Set DOCKER_SERVICES to '${DOCKER_SERVICES}'"
-          echo 'DOCKER_SERVICES<<GITHUB_ENV_EOF' >> $GITHUB_ENV
-          echo "${DOCKER_SERVICES}" >> $GITHUB_ENV
-          echo 'GITHUB_ENV_EOF' >> $GITHUB_ENV
-
-      - name: Wait for services to finish
+      - name: Run e2e tests
         env:
-          DOCKER_SERVICES: ${{ env.DOCKER_SERVICES }}
-        run: |
-          # docker compose wait
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-e2e.yml \
-            --env-file .env \
-            wait $DOCKER_SERVICES \
-            || exit 0
+          CI: 'true'
+          APP_ENV: test
+        run: pnpm run test:playwright
+        working-directory: app
 
-      - name: Print services logs
-        env:
-          DOCKER_SERVICES: ${{ env.DOCKER_SERVICES }}
-        run: |
-          # docker compose logs
-          for SERVICE in $DOCKER_SERVICES; do
-            echo "::group::Docker logs for service '${SERVICE}'"
-            docker compose \
-              -f ./docker-compose.yml -f ./docker-compose.test-e2e.yml \
-              --env-file .env \
-              logs --no-log-prefix $SERVICE
-            echo '::endgroup::'
-          done
-
-          # Check services exit codes
-          echo '::group::Check services exit codes'
-          docker compose \
-            -f ./docker-compose.yml -f ./docker-compose.test-e2e.yml \
-            --env-file .env \
-            ps -a
-          NON_ZERO_EXIT_CODES=$(
-            docker compose \
-              -f ./docker-compose.yml -f ./docker-compose.test-e2e.yml \
-              --env-file .env \
-              ps -a --format '{{.ExitCode}}' \
-            | grep -v '^0$' \
-            || true
-          )
-          if [ -n "${NON_ZERO_EXIT_CODES}" ]; then
-            # Non-zero exit code found
-            exit 1
-          fi
-          echo '::endgroup::'
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: app/test-results
+          if-no-files-found: ignore
+          retention-days: 7
 
   # Lighthouse Audit job
   lighthouse:
@@ -390,7 +268,7 @@ jobs:
       # Initialization steps
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Execution steps
 
@@ -414,3 +292,140 @@ jobs:
           # build. Add an `assert` section to lighthouserc.json once thresholds have
           # been tuned to the site's actual baseline, then this step will start
           # blocking regressions.
+
+  # Lint Node job
+  lint-node:
+    name: Lint Node
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Lint checks are not disabled
+    # - Node lint is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_LINT != 'true' &&
+      vars.CI_DISABLE_LINT_NODE != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Dependency steps
+
+      - name: Setup Node
+        uses: ./.github/actions/setup-node
+
+      # Execution steps
+
+      - name: Lint Node projects
+        run: sh scripts/check_node_lint.sh
+
+  # Lint Docker job
+  lint-docker:
+    name: Lint Docker
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Lint checks are not disabled
+    # - Docker lint is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_LINT != 'true' &&
+      vars.CI_DISABLE_LINT_DOCKER != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Dependency steps
+
+      - name: Install hadolint
+        env:
+          HADOLINT_VERSION: v2.15.1
+        run: |
+          # Install hadolint binary
+          mkdir -p "${HOME}/.local/bin"
+          curl -fsSL -o "${HOME}/.local/bin/hadolint" \
+            "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          chmod +x "${HOME}/.local/bin/hadolint"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+          hadolint --version
+
+      # Execution steps
+
+      - name: Lint Dockerfiles
+        run: sh scripts/check_docker_lint.sh
+
+  # Audit job
+  audit:
+    name: Audit
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Security checks are not disabled
+    # - Dependencies audit is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_SECURITY != 'true' &&
+      vars.CI_DISABLE_SECURITY_AUDIT != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Dependency steps
+
+      - name: Setup Node
+        uses: ./.github/actions/setup-node
+        with:
+          install: false
+
+      # Execution steps
+
+      - name: Audit Node dependencies
+        run: sh scripts/check_node_audit.sh
+
+  # Secrets scan job
+  secrets:
+    name: Secrets Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Only run if:
+    # - Checks are not disabled
+    # - Security checks are not disabled
+    # - Secrets scan is not disabled
+    if: |
+      vars.CI_DISABLE_CHECKS != 'true' &&
+      vars.CI_DISABLE_SECURITY != 'true' &&
+      vars.CI_DISABLE_SECURITY_SECRETS != 'true'
+
+    steps:
+
+      # Initialization steps
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history is needed to scan past commits
+          fetch-depth: 0
+
+      # Execution steps
+
+      - name: Scan git history for secrets
+        run: sh scripts/check_secrets_scan.sh

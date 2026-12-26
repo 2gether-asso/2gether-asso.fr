@@ -55,7 +55,7 @@ jobs:
       # Initialization steps
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Dependency steps
 
@@ -145,7 +145,7 @@ jobs:
           echo '::endgroup::'
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./app/dist
 
@@ -179,7 +179,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
       - name: Delete GitHub Pages artifact
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           GITHUB_RUN_ID: ${{ github.run_id }}
           ARTIFACT_PATTERN: '^github-pages$'
