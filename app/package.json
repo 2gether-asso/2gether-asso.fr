@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
+    "lint": "biome lint",
     "check": "astro check --tsconfig tsconfig.prod.json",
     "validate:timeline": "node scripts/validate-timeline.mjs",
     "build-only": "astro build",
@@ -29,7 +30,7 @@
   },
   "homepage": "https://github.com/2gether-asso/2gether-asso.fr#readme",
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@astrojs/vue": "^2.2.1",
     "@fontsource/inter": "^4.5.15",
     "@iconify-json/clarity": "^1.2.4",
@@ -37,20 +38,25 @@
     "@iconify-json/mdi": "^1.2.3",
     "@iconify-json/twemoji": "^1.2.5",
     "@iconify/tailwind4": "^1.2.3",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.2.7",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
     "micromodal": "^0.4.10",
-    "sass": "^1.103.1",
-    "tailwindcss": "^4.3.3",
+    "sass": "^2.3.0",
+    "tailwindcss": "^4.3.5",
     "tiny-invariant": "^1.3.3",
     "vue": "^3.5.41"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.1",
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
     "@types/micromodal": "^0.3.5",
-    "@types/node": "^24.13.3",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=12"
   },
   "imports": {
     "#global.css": "./src/styles/global.css",
