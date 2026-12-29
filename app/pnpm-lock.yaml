@@ -19,8 +19,8 @@ importers:
         specifier: ^7.1.7
         version: 7.1.7(@types/node@26.6.12)(astro@7.5.3(@types/node@26.6.12)(jiti@2.7.0)(sass@2.3.0)(yaml@2.9.1))(jiti@2.7.0)(sass@2.3.0)(vue@3.5.48(typescript@6.0.3))(yaml@2.9.1)
       '@fontsource/inter':
-        specifier: ^5.3.2
-        version: 5.3.2
+        specifier: ^6.0.0
+        version: 6.0.0
       '@iconify-json/clarity':
         specifier: ^1.2.4
         version: 1.2.4
@@ -537,8 +537,8 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@fontsource/inter@5.3.2':
-    resolution: {integrity: sha512-I+pXQo1WKffhFiryhbijhnUhoTYAy5WXaAXrRWe7VzMFEKUyQEnSrbNB3IogsYpw1rD0RUNm5SzrV5CCuBMQ7w==}
+  '@fontsource/inter@6.0.0':
+    resolution: {integrity: sha512-Czbu4oqh7nsu/uczFIfuTZue8ErqDNBOeIAb88RxiXkmVIEI2SHxWH/aIMO0XXqKx8FNDvLBAoA6pEgJjMILDw==}
 
   '@iconify-json/clarity@1.2.4':
     resolution: {integrity: sha512-9hQ405dgvK2b2BWQdAIb/+ayH02k5VE4lKw2456wpjtq+57shHXE4Kk8bFa7RwchQHFuTtJBItVhlU4kjejxDw==}
@@ -3208,7 +3208,7 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@fontsource/inter@5.3.2': {}
+  '@fontsource/inter@6.0.0': {}
 
   '@iconify-json/clarity@1.2.4':
     dependencies:
